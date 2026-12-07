@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">Tapak</string>
+    <string name="widget_heatmap_name">Pelacak Kebiasaan Tapak</string>
+    <string name="widget_heatmap_description">Pantau streak harian dan check-in langsung dari layar utama.</string>
+    <string name="widget_todo_name">Pengingat Tugas Tapak</string>
+    <string name="widget_todo_description">Lihat tugas aktif dan tandai sukses langsung dari layar utama.</string>
+    <string name="channel_task_reminders_name">Pengingat Tugas</string>
+    <string name="channel_task_alarms_name">Alarm Tugas</string>
+</resources>

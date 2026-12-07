@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">Tapak</string>
+    <string name="widget_heatmap_name">Tapak Habit Tracker</string>
+    <string name="widget_heatmap_description">Track daily habit streaks and check in from your home screen.</string>
+    <string name="widget_todo_name">Tapak Task Checker</string>
+    <string name="widget_todo_description">View active tasks and mark them success right from your home screen.</string>
+    <string name="channel_task_reminders_name">Task Reminders</string>
+    <string name="channel_task_alarms_name">Task Alarms</string>
+</resources>

@@ -1,0 +1,6 @@
+{
+  "name": "Tapak",
+  "description": "Offline-first Habit, Visual Progress, Insight Analytics & Task Tracker with Google Material Design 3 customization, exact alarms, Glance widgets, and external backup.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
