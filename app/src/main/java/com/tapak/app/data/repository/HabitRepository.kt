@@ -65,6 +65,10 @@ class HabitRepository(
   }
 
   suspend fun toggleCheckIn(habitId: Long, date: LocalDate = LocalDate.now(), note: String = "") {
+    val today = LocalDate.now()
+    if (date.isAfter(today)) return
+    val habit = habitDao.getHabitById(habitId) ?: return
+    if (date.toEpochDay() < habit.createdAtEpochDay) return
     habitDao.toggleHabitCompletion(habitId, date.toEpochDay(), note)
     WidgetRefresher.refreshAll(context)
   }

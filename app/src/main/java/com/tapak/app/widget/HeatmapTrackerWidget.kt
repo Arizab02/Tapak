@@ -45,6 +45,8 @@ import com.tapak.app.domain.habit.HeatmapCell
 import com.tapak.app.domain.habit.StreakHeatmapCalculator
 import com.tapak.app.ui.i18n.resolveStrings
 import com.tapak.app.ui.theme.M3ColorGenerator
+import com.tapak.app.ui.theme.TapakCornerTokens
+import com.tapak.app.ui.theme.cornerTokensFor
 import java.time.LocalDate
 
 private val HABIT_ID_PARAM = ActionParameters.Key<Long>("habit_id")
@@ -123,6 +125,8 @@ class HeatmapTrackerWidget : GlanceAppWidget() {
         flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
       }
 
+    val cornerTokens = cornerTokensFor(settings.cornerStyle)
+
     provideContent {
       GlanceTheme(colors = colorProviders) {
         HeatmapWidgetContent(
@@ -133,6 +137,7 @@ class HeatmapTrackerWidget : GlanceAppWidget() {
           toggleTargetId = toggleTargetId,
           isDoneToday = isDoneToday,
           checkInLabel = if (isDoneToday) strings.checkedInToday else strings.checkInToday,
+          cornerTokens = cornerTokens,
           openAppIntent = openAppIntent,
         )
       }
@@ -149,6 +154,7 @@ private fun HeatmapWidgetContent(
   toggleTargetId: Long?,
   isDoneToday: Boolean,
   checkInLabel: String,
+  cornerTokens: TapakCornerTokens,
   openAppIntent: Intent,
 ) {
   val columns = cells.chunked(7)
@@ -158,7 +164,7 @@ private fun HeatmapWidgetContent(
     modifier =
       GlanceModifier.fillMaxSize()
         .background(GlanceTheme.colors.surface)
-        .cornerRadius(20.dp)
+        .cornerRadius(cornerTokens.large)
         .padding(14.dp)
         .clickable(actionStartActivity(openAppIntent)),
     verticalAlignment = Alignment.CenterVertically,
@@ -197,7 +203,7 @@ private fun HeatmapWidgetContent(
                 if (isDoneToday) ColorProvider(accentColor)
                 else GlanceTheme.colors.primaryContainer
               )
-              .cornerRadius(12.dp)
+              .cornerRadius(cornerTokens.medium)
               .padding(horizontal = 12.dp, vertical = 7.dp)
               .clickable(
                 actionRunCallback<ToggleHabitWidgetAction>(
@@ -243,7 +249,7 @@ private fun HeatmapWidgetContent(
               modifier =
                 GlanceModifier.size(11.dp)
                   .background(ColorProvider(boxColor))
-                  .cornerRadius(3.dp)
+                  .cornerRadius(cornerTokens.extraSmall)
             ) {}
             Spacer(GlanceModifier.height(3.dp))
           }

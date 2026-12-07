@@ -3,6 +3,7 @@ package com.tapak.app.ui.screens
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -24,7 +25,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Alarm
@@ -71,9 +71,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.ColorUtils
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.tapak.app.R
 import com.tapak.app.alarm.TaskAlarmScheduler
 import com.tapak.app.data.local.model.TodoStatus
 import com.tapak.app.data.preferences.AppLanguage
@@ -258,7 +260,7 @@ fun SettingsScreen(
                         preset.tertiaryHex,
                       )
                     },
-                    shape = RoundedCornerShape(16.dp),
+                    shape = MaterialTheme.shapes.medium,
                     color =
                       if (active) MaterialTheme.colorScheme.primaryContainer
                       else MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -322,7 +324,7 @@ fun SettingsScreen(
 
               // Live M3 Preview of all 5 Task Status Badges
               Surface(
-                shape = RoundedCornerShape(16.dp),
+                shape = MaterialTheme.shapes.medium,
                 color = MaterialTheme.colorScheme.surfaceContainerHigh,
               ) {
                 Column(
@@ -337,7 +339,7 @@ fun SettingsScreen(
                     TodoStatus.entries.forEach { st ->
                       val pair = M3ColorGenerator.statusColors(st, MaterialTheme.colorScheme)
                       Surface(
-                        shape = RoundedCornerShape(10.dp),
+                        shape = MaterialTheme.shapes.extraSmall,
                         color = pair.container,
                       ) {
                         Text(
@@ -436,7 +438,7 @@ fun SettingsScreen(
                   onClick = {
                     if (!exactGranted) TaskAlarmScheduler.openExactAlarmSettings(context)
                   },
-                  shape = RoundedCornerShape(16.dp),
+                  shape = MaterialTheme.shapes.medium,
                   color = MaterialTheme.colorScheme.surfaceContainerHigh,
                 ) {
                   Row(
@@ -540,6 +542,43 @@ fun SettingsScreen(
             }
           }
         }
+
+        // 5. Tapak Brand Emblem Card
+        item(key = "tapak_brand_footer") {
+          Surface(
+            shape = MaterialTheme.shapes.large,
+            color = MaterialTheme.colorScheme.surfaceContainerLow,
+            modifier = Modifier.fillMaxWidth(),
+          ) {
+            Row(
+              modifier = Modifier.fillMaxWidth().padding(spacing.cardPadding),
+              verticalAlignment = Alignment.CenterVertically,
+              horizontalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+              Image(
+                painter = painterResource(id = R.drawable.tapak_brand_emblem),
+                contentDescription = strings.appBrandTitle,
+                modifier = Modifier.size(56.dp).clip(MaterialTheme.shapes.small),
+              )
+              Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                  text = "${strings.appBrandTitle} v1.0.0",
+                  style = MaterialTheme.typography.titleMedium,
+                )
+                Text(
+                  text =
+                    if (strings.isIndonesian) {
+                      "Pelacak Kebiasaan, Progres Visual & Tugas Offline-First"
+                    } else {
+                      "Offline-First Habit, Visual Progress & Task Tracker"
+                    },
+                  style = MaterialTheme.typography.bodySmall,
+                  color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+              }
+            }
+          }
+        }
       }
     }
   }
@@ -552,7 +591,7 @@ private fun SettingsSectionCard(
 ) {
   val spacing = LocalTapakSpacing.current
   Surface(
-    shape = RoundedCornerShape(24.dp),
+    shape = MaterialTheme.shapes.large,
     color = MaterialTheme.colorScheme.surfaceContainerLow,
   ) {
     Column(
@@ -613,7 +652,7 @@ private fun ColorChannelEditor(
     listOf("#0B57D0", "#146C43", "#9A4523", "#4753A7", "#006B5E", "#8E3A59", "#B36B00", "#1F2937")
 
   Surface(
-    shape = RoundedCornerShape(16.dp),
+    shape = MaterialTheme.shapes.medium,
     color = MaterialTheme.colorScheme.surfaceContainerHigh,
   ) {
     Column(

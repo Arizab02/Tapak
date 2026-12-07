@@ -24,7 +24,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Archive
@@ -81,6 +80,7 @@ import com.tapak.app.ui.i18n.LocalAppStrings
 import com.tapak.app.ui.theme.LocalTapakSpacing
 import com.tapak.app.ui.theme.M3ColorGenerator
 import com.tapak.app.ui.theme.TabularMetricStyle
+import com.tapak.app.ui.theme.tapakBottomSheetShape
 import com.tapak.app.ui.viewmodel.BatchImportDraftItem
 import com.tapak.app.ui.viewmodel.HabitDetailViewModel
 import com.tapak.app.ui.viewmodel.HabitsViewModel
@@ -191,7 +191,7 @@ fun HabitDetailScreen(
           // 1. Asymmetric 2-Column Hero Analytics
           item(key = "asymmetric_hero") {
             Surface(
-              shape = RoundedCornerShape(24.dp),
+              shape = MaterialTheme.shapes.large,
               color = MaterialTheme.colorScheme.surfaceContainerLow,
               modifier = Modifier.fillMaxWidth(),
             ) {
@@ -274,7 +274,7 @@ fun HabitDetailScreen(
           // 2. Interactive Monthly Progress Calendar with Connected Pill Streaks
           item(key = "monthly_calendar") {
             Surface(
-              shape = RoundedCornerShape(24.dp),
+              shape = MaterialTheme.shapes.large,
               color = MaterialTheme.colorScheme.surfaceContainerLow,
               modifier = Modifier.fillMaxWidth(),
             ) {
@@ -293,6 +293,7 @@ fun HabitDetailScreen(
                   onPreviousMonth = { currentMonth = currentMonth.minusMonths(1) },
                   onNextMonth = { currentMonth = currentMonth.plusMonths(1) },
                   onDateClick = { date -> viewModel.toggleDateCompletion(date) },
+                  startEpochDay = habit.createdAtEpochDay,
                 )
               }
             }
@@ -368,7 +369,7 @@ fun HabitDetailScreen(
             state.baselinePhoto?.let { baseline ->
               item(key = "baseline_card") {
                 Surface(
-                  shape = RoundedCornerShape(22.dp),
+                  shape = MaterialTheme.shapes.large,
                   color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
                 ) {
                   Row(
@@ -428,7 +429,7 @@ fun HabitDetailScreen(
             if (state.photos.isEmpty()) {
               item(key = "no_photos") {
                 Surface(
-                  shape = RoundedCornerShape(22.dp),
+                  shape = MaterialTheme.shapes.large,
                   color = MaterialTheme.colorScheme.surfaceContainerLow,
                 ) {
                   Column(
@@ -457,7 +458,7 @@ fun HabitDetailScreen(
               items(state.photos.reversed(), key = { "photo_${it.id}" }) { photo ->
                 val dayNum = (photo.dateEpochDay - baselineEpoch + 1L).coerceAtLeast(1L)
                 Surface(
-                  shape = RoundedCornerShape(20.dp),
+                  shape = MaterialTheme.shapes.large,
                   color = MaterialTheme.colorScheme.surfaceContainerLow,
                 ) {
                   Row(
@@ -564,6 +565,7 @@ fun HabitDetailScreen(
       )
     DatePickerDialog(
       onDismissRequest = { showDatePickerForSinglePhoto = false },
+      shape = MaterialTheme.shapes.extraLarge,
       confirmButton = {
         TextButton(
           onClick = {
@@ -590,6 +592,7 @@ fun HabitDetailScreen(
   editingCaptionPhoto?.let { target ->
     AlertDialog(
       onDismissRequest = { editingCaptionPhoto = null },
+      shape = MaterialTheme.shapes.extraLarge,
       title = { Text(strings.baselineDay1Title) },
       text = {
         OutlinedTextField(
@@ -620,8 +623,17 @@ fun HabitDetailScreen(
     HabitFormSheet(
       existingHabit = habit,
       onDismiss = { showEditHabitSheet = false },
-      onSave = { title, desc, icon, colorHex, visual, targetDays ->
-        habitsViewModel.saveHabit(habit, title, desc, icon, colorHex, visual, targetDays)
+      onSave = { title, desc, icon, colorHex, visual, targetDays, startEpochDay ->
+        habitsViewModel.saveHabit(
+          habit,
+          title,
+          desc,
+          icon,
+          colorHex,
+          visual,
+          targetDays,
+          startEpochDay,
+        )
       },
     )
   }
@@ -629,6 +641,7 @@ fun HabitDetailScreen(
   if (showDeleteHabitDialog && habit != null) {
     AlertDialog(
       onDismissRequest = { showDeleteHabitDialog = false },
+      shape = MaterialTheme.shapes.extraLarge,
       title = { Text(strings.delete) },
       text = { Text(habit.title) },
       confirmButton = {
@@ -656,7 +669,7 @@ private fun HeroMetricTile(
   accent: Color,
 ) {
   Surface(
-    shape = RoundedCornerShape(16.dp),
+    shape = MaterialTheme.shapes.medium,
     color = MaterialTheme.colorScheme.surfaceContainerHigh,
     modifier = Modifier.fillMaxWidth(),
   ) {
@@ -696,6 +709,7 @@ private fun BatchExifConfirmSheet(
   ModalBottomSheet(
     onDismissRequest = onDismiss,
     sheetState = sheetState,
+    shape = tapakBottomSheetShape(),
     containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
   ) {
     Column(
@@ -794,6 +808,7 @@ private fun BatchExifConfirmSheet(
       )
     DatePickerDialog(
       onDismissRequest = { editingDateIndex = -1 },
+      shape = MaterialTheme.shapes.extraLarge,
       confirmButton = {
         TextButton(
           onClick = {

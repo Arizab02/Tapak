@@ -44,6 +44,8 @@ import com.tapak.app.data.preferences.SettingsRepository
 import com.tapak.app.data.repository.TodoRepository
 import com.tapak.app.ui.i18n.AppStrings
 import com.tapak.app.ui.i18n.resolveStrings
+import com.tapak.app.ui.theme.TapakCornerTokens
+import com.tapak.app.ui.theme.cornerTokensFor
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
@@ -76,11 +78,14 @@ class TodoReminderWidget : GlanceAppWidget() {
         putExtra("start_tab", "todos")
       }
 
+    val cornerTokens = cornerTokensFor(settings.cornerStyle)
+
     provideContent {
       GlanceTheme(colors = colorProviders) {
         TodoWidgetContent(
           todos = todos,
           strings = strings,
+          cornerTokens = cornerTokens,
           openTodoIntent = openTodoIntent,
         )
       }
@@ -92,6 +97,7 @@ class TodoReminderWidget : GlanceAppWidget() {
 private fun TodoWidgetContent(
   todos: List<TodoEntity>,
   strings: AppStrings,
+  cornerTokens: TapakCornerTokens,
   openTodoIntent: Intent,
 ) {
   val dateFmt = DateTimeFormatter.ofPattern("dd MMM")
@@ -101,7 +107,7 @@ private fun TodoWidgetContent(
     modifier =
       GlanceModifier.fillMaxSize()
         .background(GlanceTheme.colors.surface)
-        .cornerRadius(20.dp)
+        .cornerRadius(cornerTokens.large)
         .padding(14.dp),
   ) {
     Row(
@@ -132,7 +138,7 @@ private fun TodoWidgetContent(
       Box(
         modifier =
           GlanceModifier.background(GlanceTheme.colors.primaryContainer)
-            .cornerRadius(10.dp)
+            .cornerRadius(cornerTokens.small)
             .padding(horizontal = 10.dp, vertical = 5.dp)
             .clickable(actionStartActivity(openTodoIntent)),
       ) {
@@ -178,7 +184,7 @@ private fun TodoWidgetContent(
               modifier =
                 GlanceModifier.fillMaxWidth()
                   .background(GlanceTheme.colors.surfaceVariant)
-                  .cornerRadius(12.dp)
+                  .cornerRadius(cornerTokens.medium)
                   .padding(horizontal = 10.dp, vertical = 8.dp),
               verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -186,7 +192,7 @@ private fun TodoWidgetContent(
                 modifier =
                   GlanceModifier.size(28.dp)
                     .background(GlanceTheme.colors.primaryContainer)
-                    .cornerRadius(8.dp)
+                    .cornerRadius(cornerTokens.small)
                     .clickable(
                       actionRunCallback<CompleteTodoWidgetAction>(
                         actionParametersOf(TODO_ID_PARAM to todo.id)

@@ -24,6 +24,7 @@ data class WeekDayCell(
   val dayOfWeek: DayOfWeek,
   val isCompleted: Boolean,
   val isFuture: Boolean,
+  val isBeforeStart: Boolean = false,
 )
 
 data class HabitItemUi(
@@ -87,9 +88,14 @@ class HabitsViewModel(private val container: TapakContainer) : ViewModel() {
     colorHex: String,
     hasVisualTracking: Boolean,
     targetDaysPerWeek: Int,
+    createdAtEpochDay: Long? = null,
   ) {
     val trimmed = title.trim()
     if (trimmed.isEmpty()) return
+    val maxTodayEpoch = LocalDate.now().toEpochDay()
+    val resolvedStartEpoch =
+      (createdAtEpochDay ?: existingHabit?.createdAtEpochDay ?: maxTodayEpoch)
+        .coerceAtMost(maxTodayEpoch)
     viewModelScope.launch {
       val entity =
         existingHabit?.copy(
@@ -99,6 +105,7 @@ class HabitsViewModel(private val container: TapakContainer) : ViewModel() {
           colorHex = colorHex,
           hasVisualTracking = hasVisualTracking,
           targetDaysPerWeek = targetDaysPerWeek.coerceIn(1, 7),
+          createdAtEpochDay = resolvedStartEpoch,
         )
           ?: HabitEntity(
             title = trimmed,
@@ -107,7 +114,7 @@ class HabitsViewModel(private val container: TapakContainer) : ViewModel() {
             colorHex = colorHex,
             hasVisualTracking = hasVisualTracking,
             targetDaysPerWeek = targetDaysPerWeek.coerceIn(1, 7),
-            createdAtEpochDay = LocalDate.now().toEpochDay(),
+            createdAtEpochDay = resolvedStartEpoch,
             isArchived = false,
           )
       container.habitRepository.saveHabit(entity)
@@ -129,11 +136,14 @@ class HabitsViewModel(private val container: TapakContainer) : ViewModel() {
     val weekDays =
       (0L..6L).map { offset ->
         val date = sundayStart.plusDays(offset)
+        val beforeStart = date.toEpochDay() < habit.createdAtEpochDay
+        val isFuture = date.isAfter(today)
         WeekDayCell(
           date = date,
           dayOfWeek = date.dayOfWeek,
-          isCompleted = !date.isAfter(today) && date.toEpochDay() in completedEpochs,
-          isFuture = date.isAfter(today),
+          isCompleted = !isFuture && !beforeStart && date.toEpochDay() in completedEpochs,
+          isFuture = isFuture,
+          isBeforeStart = beforeStart,
         )
       }
     val latestPhoto = photos.maxByOrNull { it.dateEpochDay }?.localFilePath

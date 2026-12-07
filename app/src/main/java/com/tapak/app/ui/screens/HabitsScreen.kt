@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Archive
@@ -57,6 +56,7 @@ import com.tapak.app.ui.i18n.LocalAppStrings
 import com.tapak.app.ui.theme.LocalTapakSpacing
 import com.tapak.app.ui.theme.M3ColorGenerator
 import com.tapak.app.ui.theme.TabularMetricStyle
+import com.tapak.app.ui.theme.tapakBottomSheetShape
 import com.tapak.app.ui.viewmodel.HabitItemUi
 import com.tapak.app.ui.viewmodel.HabitsViewModel
 import java.time.LocalDate
@@ -107,7 +107,7 @@ fun HabitsScreen(
       if (uiState.activeHabits.isEmpty() && !uiState.isLoading) {
         item(key = "empty_habits") {
           Surface(
-            shape = RoundedCornerShape(24.dp),
+            shape = MaterialTheme.shapes.large,
             color = MaterialTheme.colorScheme.surfaceContainerLow,
             modifier = Modifier.fillMaxWidth(),
           ) {
@@ -165,8 +165,17 @@ fun HabitsScreen(
     HabitFormSheet(
       existingHabit = editingHabit,
       onDismiss = { showHabitSheet = false },
-      onSave = { title, desc, icon, colorHex, visual, targetDays ->
-        viewModel.saveHabit(editingHabit, title, desc, icon, colorHex, visual, targetDays)
+      onSave = { title, desc, icon, colorHex, visual, targetDays, startEpochDay ->
+        viewModel.saveHabit(
+          editingHabit,
+          title,
+          desc,
+          icon,
+          colorHex,
+          visual,
+          targetDays,
+          startEpochDay,
+        )
       },
     )
   }
@@ -174,6 +183,7 @@ fun HabitsScreen(
   if (showArchivedSheet) {
     ModalBottomSheet(
       onDismissRequest = { showArchivedSheet = false },
+      shape = tapakBottomSheetShape(),
       containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {
       Column(
@@ -183,7 +193,7 @@ fun HabitsScreen(
         Text(strings.archivedHabitsTitle, style = MaterialTheme.typography.headlineSmall)
         uiState.archivedHabits.forEach { archived ->
           Surface(
-            shape = RoundedCornerShape(18.dp),
+            shape = MaterialTheme.shapes.medium,
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
             modifier = Modifier.fillMaxWidth(),
           ) {
@@ -237,11 +247,11 @@ private fun HabitCard(
     )
 
   Surface(
-    shape = RoundedCornerShape(24.dp),
+    shape = MaterialTheme.shapes.large,
     color = MaterialTheme.colorScheme.surfaceContainerLow,
     modifier =
       Modifier.fillMaxWidth()
-        .clip(RoundedCornerShape(24.dp))
+        .clip(MaterialTheme.shapes.large)
         .clickable(onClick = onOpenDetail)
         .testTag("habit_card_${item.entity.id}"),
   ) {
@@ -257,7 +267,7 @@ private fun HabitCard(
         Box(
           modifier =
             Modifier.size(44.dp)
-              .clip(RoundedCornerShape(14.dp))
+              .clip(MaterialTheme.shapes.small)
               .background(accentColor.copy(alpha = 0.14f)),
           contentAlignment = Alignment.Center,
         ) {

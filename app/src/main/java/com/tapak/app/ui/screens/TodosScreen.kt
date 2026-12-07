@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Alarm
@@ -119,7 +118,7 @@ fun TodosScreen(
       // Multi-select Contextual Bar when items selected
       if (uiState.isSelectionMode) {
         Surface(
-          shape = RoundedCornerShape(18.dp),
+          shape = MaterialTheme.shapes.medium,
           color = MaterialTheme.colorScheme.secondaryContainer,
           modifier =
             Modifier.fillMaxWidth()
@@ -269,7 +268,7 @@ fun TodosScreen(
           contentAlignment = Alignment.Center,
         ) {
           Surface(
-            shape = RoundedCornerShape(24.dp),
+            shape = MaterialTheme.shapes.large,
             color = MaterialTheme.colorScheme.surfaceContainerLow,
             modifier = Modifier.fillMaxWidth(),
           ) {
@@ -380,6 +379,7 @@ fun TodosScreen(
     val selCount = uiState.selectedIds.size
     DatePickerDialog(
       onDismissRequest = { showDuplicateDatePicker = false },
+      shape = MaterialTheme.shapes.extraLarge,
       confirmButton = {
         TextButton(
           onClick = {
@@ -406,6 +406,7 @@ fun TodosScreen(
     val pickerState = rememberDatePickerState()
     DatePickerDialog(
       onDismissRequest = { showFilterDatePicker = false },
+      shape = MaterialTheme.shapes.extraLarge,
       confirmButton = {
         TextButton(
           onClick = {
@@ -457,13 +458,13 @@ private fun TodoCard(
   var showStatusMenu by remember { mutableStateOf(false) }
 
   Surface(
-    shape = RoundedCornerShape(20.dp),
+    shape = MaterialTheme.shapes.large,
     color =
       if (isSelected) MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.72f)
       else MaterialTheme.colorScheme.surfaceContainerLow,
     modifier =
       Modifier.fillMaxWidth()
-        .clip(RoundedCornerShape(20.dp))
+        .clip(MaterialTheme.shapes.large)
         .combinedClickable(
           onClick = onClick,
           onLongClick = {
@@ -584,7 +585,7 @@ private fun TodoCard(
       Box(modifier = Modifier.padding(end = 12.dp)) {
         Surface(
           onClick = { showStatusMenu = true },
-          shape = RoundedCornerShape(14.dp),
+          shape = MaterialTheme.shapes.small,
           color = statusColors.container,
           modifier = Modifier.defaultMinSize(minHeight = 48.dp).testTag("todo_status_dropdown_${todo.id}"),
         ) {

@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
@@ -115,7 +114,7 @@ fun ReelsStudioScreen(
       verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
       Surface(
-        shape = RoundedCornerShape(22.dp),
+        shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
       ) {
         Column(
@@ -195,7 +194,7 @@ fun ReelsStudioScreen(
         ReelsRenderState.Idle -> Unit
         is ReelsRenderState.Rendering -> {
           Surface(
-            shape = RoundedCornerShape(18.dp),
+            shape = MaterialTheme.shapes.medium,
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
           ) {
             Column(
@@ -215,7 +214,7 @@ fun ReelsStudioScreen(
         }
         is ReelsRenderState.Error -> {
           Surface(
-            shape = RoundedCornerShape(18.dp),
+            shape = MaterialTheme.shapes.medium,
             color = MaterialTheme.colorScheme.errorContainer,
           ) {
             Text(
@@ -285,6 +284,7 @@ fun ReelsStudioScreen(
       )
     DatePickerDialog(
       onDismissRequest = { pickingStart = false },
+      shape = MaterialTheme.shapes.extraLarge,
       confirmButton = {
         TextButton(
           onClick = {
@@ -312,6 +312,7 @@ fun ReelsStudioScreen(
       )
     DatePickerDialog(
       onDismissRequest = { pickingEnd = false },
+      shape = MaterialTheme.shapes.extraLarge,
       confirmButton = {
         TextButton(
           onClick = {

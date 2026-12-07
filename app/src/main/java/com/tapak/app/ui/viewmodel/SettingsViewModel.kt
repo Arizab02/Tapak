@@ -87,7 +87,10 @@ class SettingsViewModel(
   }
 
   fun setAmoledDark(enabled: Boolean) {
-    viewModelScope.launch { container.settingsRepository.setAmoledDark(enabled) }
+    viewModelScope.launch {
+      container.settingsRepository.setAmoledDark(enabled)
+      WidgetRefresher.refreshAll(appContext)
+    }
   }
 
   fun setCustomColors(primaryHex: String, secondaryHex: String, tertiaryHex: String) {
@@ -98,7 +101,10 @@ class SettingsViewModel(
   }
 
   fun setCornerStyle(style: CornerStyle) {
-    viewModelScope.launch { container.settingsRepository.setCornerStyle(style) }
+    viewModelScope.launch {
+      container.settingsRepository.setCornerStyle(style)
+      WidgetRefresher.refreshAll(appContext)
+    }
   }
 
   fun setUiDensity(density: UiDensity) {

@@ -96,9 +96,17 @@ class InsightViewModel(private val container: TapakContainer) : ViewModel() {
   fun toggleBackfillDate(date: LocalDate): Long? {
     if (date.isAfter(LocalDate.now())) return null
     val state = uiState.value
-    val targetHabitId = state.selectedHabitId ?: state.activeHabits.firstOrNull()?.id ?: return null
-    viewModelScope.launch { container.habitRepository.toggleCheckIn(targetHabitId, date) }
-    return targetHabitId
+    val dateEpoch = date.toEpochDay()
+    val targetHabit =
+      if (state.selectedHabitId != null) {
+        state.activeHabits.firstOrNull {
+          it.id == state.selectedHabitId && dateEpoch >= it.createdAtEpochDay
+        }
+      } else {
+        state.activeHabits.firstOrNull { dateEpoch >= it.createdAtEpochDay }
+      } ?: return null
+    viewModelScope.launch { container.habitRepository.toggleCheckIn(targetHabit.id, date) }
+    return targetHabit.id
   }
 
   private data class Tuple4<A, B, C, D>(

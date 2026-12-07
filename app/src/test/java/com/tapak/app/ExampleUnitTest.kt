@@ -1,15 +1,20 @@
 package com.tapak.app
 
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.unit.dp
 import com.tapak.app.data.local.converter.TapakTypeConverters
 import com.tapak.app.data.local.entity.HabitEntity
 import com.tapak.app.data.local.entity.HabitLogEntity
 import com.tapak.app.data.local.entity.HabitPhotoEntity
 import com.tapak.app.data.local.entity.TodoEntity
 import com.tapak.app.data.local.model.TodoStatus
+import com.tapak.app.data.preferences.CornerStyle
 import com.tapak.app.domain.habit.InsightCalculator
 import com.tapak.app.domain.habit.InsightRange
 import com.tapak.app.domain.habit.StreakHeatmapCalculator
 import com.tapak.app.domain.todo.RecurrenceRangeEngine
+import com.tapak.app.ui.theme.buildShapes
+import com.tapak.app.ui.theme.cornerTokensFor
 import java.time.DayOfWeek
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
@@ -75,26 +80,55 @@ class ExampleUnitTest {
     assertTrue(stats.isCompletedToday)
     assertEquals(5, stats.totalCompletions)
 
-    val consistency =
+    // Started 6 days ago -> 7 total eligible days, 5 logs completed => 71%
+    val consistency7Days =
       StreakHeatmapCalculator.calculateConsistencyPercent(
         logs = logs,
         createdAtEpochDay = today.minusDays(6).toEpochDay(),
-        targetDaysPerWeek = 5,
         today = today,
       )
-    assertEquals(100, consistency)
+    assertEquals(71, consistency7Days)
+
+    // Pre-start logs are ignored if habit starts only 2 days ago (3 eligible days, 3 logs)
+    val consistencyStarted2DaysAgo =
+      StreakHeatmapCalculator.calculateConsistencyPercent(
+        logs = logs,
+        createdAtEpochDay = today.minusDays(2).toEpochDay(),
+        today = today,
+      )
+    assertEquals(100, consistencyStarted2DaysAgo)
+
+    // Started 60 days ago caps window at 30 eligible days (5 / 30 = 17%)
+    val consistency30DayWindow =
+      StreakHeatmapCalculator.calculateConsistencyPercent(
+        logs = logs,
+        createdAtEpochDay = today.minusDays(60).toEpochDay(),
+        today = today,
+      )
+    assertEquals(17, consistency30DayWindow)
+
+    // Started today without log => 0%, with log => 100%
+    assertEquals(
+      0,
+      StreakHeatmapCalculator.calculateConsistencyPercent(
+        logs = emptyList(),
+        createdAtEpochDay = today.toEpochDay(),
+        today = today,
+      ),
+    )
   }
 
   @Test
   fun insightCalculator_parsesCaptionMetricAndFallsBackToPhotoCount() {
     val today = LocalDate.of(2026, 4, 10)
+    val startDate = today.minusDays(6)
     val habit =
       HabitEntity(
         id = 1L,
         title = "Bodyweight",
         hasVisualTracking = true,
         targetDaysPerWeek = 7,
-        createdAtEpochDay = today.minusDays(6).toEpochDay(),
+        createdAtEpochDay = startDate.toEpochDay(),
       )
     val logs =
       listOf(
@@ -142,6 +176,8 @@ class ExampleUnitTest {
     assertEquals("68.5", parsedInsight.latestMetricLabel)
     assertEquals(1, parsedInsight.completedTasksCount)
     assertEquals(84, parsedInsight.heatmapCells.size)
+    assertEquals(startDate, parsedInsight.minEligibleDate)
+    assertEquals(29, parsedInsight.currentConsistencyPct) // 2 / 7 = 28.57 -> 29%
 
     val photosWithoutMetric =
       photosWithMetric.map { it.copy(caption = "Morning lighting") }
@@ -170,5 +206,34 @@ class ExampleUnitTest {
     assertEquals(TodoStatus.SUCCESS, converters.toTodoStatus("SUCCESS"))
     assertEquals(TodoStatus.FAILED, converters.toTodoStatus("FAILED"))
     assertEquals(TodoStatus.SKIPPED, converters.toTodoStatus("SKIPPED"))
+  }
+
+  @Test
+  fun cornerStyle_producesContrastingShapeTokens() {
+    val crisp = cornerTokensFor(CornerStyle.CRISP)
+    assertEquals(2.dp, crisp.extraSmall)
+    assertEquals(4.dp, crisp.small)
+    assertEquals(6.dp, crisp.medium)
+    assertEquals(8.dp, crisp.large)
+    assertEquals(10.dp, crisp.extraLarge)
+
+    val standard = cornerTokensFor(CornerStyle.STANDARD_M3)
+    assertEquals(4.dp, standard.extraSmall)
+    assertEquals(8.dp, standard.small)
+    assertEquals(12.dp, standard.medium)
+    assertEquals(16.dp, standard.large)
+    assertEquals(20.dp, standard.extraLarge)
+
+    val expressive = cornerTokensFor(CornerStyle.EXPRESSIVE)
+    assertEquals(8.dp, expressive.extraSmall)
+    assertEquals(14.dp, expressive.small)
+    assertEquals(20.dp, expressive.medium)
+    assertEquals(28.dp, expressive.large)
+    assertEquals(32.dp, expressive.extraLarge)
+
+    val crispShapes = buildShapes(CornerStyle.CRISP)
+    assertEquals(RoundedCornerShape(8.dp), crispShapes.large)
+    val expressiveShapes = buildShapes(CornerStyle.EXPRESSIVE)
+    assertEquals(RoundedCornerShape(32.dp), expressiveShapes.extraLarge)
   }
 }

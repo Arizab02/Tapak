@@ -24,6 +24,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -32,6 +33,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.tapak.app.ui.i18n.LocalAppStrings
+import com.tapak.app.ui.theme.LocalTapakCornerTokens
 import com.tapak.app.ui.theme.M3ColorGenerator
 import com.tapak.app.ui.theme.TabularMetricStyle
 import com.tapak.app.ui.viewmodel.WeekDayCell
@@ -54,6 +56,7 @@ fun ConnectedPillWeekStrip(
 ) {
   val strings = LocalAppStrings.current
   val haptics = LocalHapticFeedback.current
+  val cornerTokens = LocalTapakCornerTokens.current
   val today = LocalDate.now()
 
   Row(
@@ -61,13 +64,24 @@ fun ConnectedPillWeekStrip(
     verticalAlignment = Alignment.CenterVertically,
   ) {
     days.forEachIndexed { index, cell ->
-      val prevCompleted = index > 0 && days[index - 1].isCompleted
-      val nextCompleted = index < days.lastIndex && days[index + 1].isCompleted
+      val isLocked = cell.isFuture || cell.isBeforeStart
+      val isDone = cell.isCompleted && !isLocked
+      val prevCompleted =
+        index > 0 &&
+          days[index - 1].isCompleted &&
+          !days[index - 1].isFuture &&
+          !days[index - 1].isBeforeStart
+      val nextCompleted =
+        index < days.lastIndex &&
+          days[index + 1].isCompleted &&
+          !days[index + 1].isFuture &&
+          !days[index + 1].isBeforeStart
 
-      val topStart = if (cell.isCompleted && prevCompleted) 0.dp else 12.dp
-      val bottomStart = if (cell.isCompleted && prevCompleted) 0.dp else 12.dp
-      val topEnd = if (cell.isCompleted && nextCompleted) 0.dp else 12.dp
-      val bottomEnd = if (cell.isCompleted && nextCompleted) 0.dp else 12.dp
+      val outerCap = cornerTokens.small
+      val topStart = if (isDone && prevCompleted) 0.dp else outerCap
+      val bottomStart = if (isDone && prevCompleted) 0.dp else outerCap
+      val topEnd = if (isDone && nextCompleted) 0.dp else outerCap
+      val bottomEnd = if (isDone && nextCompleted) 0.dp else outerCap
 
       val pillShape =
         RoundedCornerShape(
@@ -81,7 +95,7 @@ fun ConnectedPillWeekStrip(
         animateColorAsState(
           targetValue =
             when {
-              cell.isCompleted -> accentColor
+              isDone -> accentColor
               cell.date == today -> MaterialTheme.colorScheme.surfaceContainerHighest
               else -> Color.Transparent
             },
@@ -90,23 +104,25 @@ fun ConnectedPillWeekStrip(
 
       val labelColor =
         when {
-          cell.isCompleted -> M3ColorGenerator.contrastTextOn(accentColor)
+          isDone -> M3ColorGenerator.contrastTextOn(accentColor)
+          cell.isBeforeStart -> MaterialTheme.colorScheme.onSurfaceVariant
           cell.isFuture -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.42f)
           cell.date == today -> MaterialTheme.colorScheme.onSurface
           else -> MaterialTheme.colorScheme.onSurfaceVariant
         }
 
-      val gapStart = if (cell.isCompleted && prevCompleted) 0.dp else 2.dp
-      val gapEnd = if (cell.isCompleted && nextCompleted) 0.dp else 2.dp
+      val gapStart = if (isDone && prevCompleted) 0.dp else 2.dp
+      val gapEnd = if (isDone && nextCompleted) 0.dp else 2.dp
 
       Box(
         modifier =
           Modifier.weight(1f)
             .padding(start = gapStart, end = gapEnd)
             .height(38.dp)
+            .alpha(if (cell.isBeforeStart) 0.28f else 1f)
             .clip(pillShape)
             .background(bgColor)
-            .clickable(enabled = !cell.isFuture) {
+            .clickable(enabled = !isLocked) {
               haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
               onDayClick(cell.date)
             },
@@ -116,7 +132,7 @@ fun ConnectedPillWeekStrip(
           text = strings.weekdayShortSundayFirst(cell.dayOfWeek),
           style =
             MaterialTheme.typography.labelMedium.copy(
-              fontWeight = if (cell.isCompleted || cell.date == today) FontWeight.Bold else FontWeight.Medium
+              fontWeight = if (isDone || cell.date == today) FontWeight.Bold else FontWeight.Medium
             ),
           color = labelColor,
           textAlign = TextAlign.Center,
@@ -138,9 +154,11 @@ fun MonthlyCalendarWithConnectedPills(
   onNextMonth: () -> Unit,
   onDateClick: (LocalDate) -> Unit,
   modifier: Modifier = Modifier,
+  startEpochDay: Long = Long.MIN_VALUE,
 ) {
   val strings = LocalAppStrings.current
   val haptics = LocalHapticFeedback.current
+  val cornerTokens = LocalTapakCornerTokens.current
   val today = LocalDate.now()
   val locale = if (strings.isIndonesian) Locale("in", "ID") else Locale.ENGLISH
   val monthTitle =
@@ -216,18 +234,29 @@ fun MonthlyCalendarWithConnectedPills(
             Spacer(modifier = Modifier.weight(1f).height(40.dp))
           } else {
             val isFuture = date.isAfter(today)
-            val isDone = !isFuture && date.toEpochDay() in completedEpochDays
+            val isBeforeStart = date.toEpochDay() < startEpochDay
+            val isLocked = isFuture || isBeforeStart
+            val isDone = !isLocked && date.toEpochDay() in completedEpochDays
             val prevDate = if (colIndex > 0) weekDates[colIndex - 1] else null
             val nextDate = if (colIndex < weekDates.lastIndex) weekDates[colIndex + 1] else null
-            val prevDone = prevDate != null && !prevDate.isAfter(today) && prevDate.toEpochDay() in completedEpochDays
-            val nextDone = nextDate != null && !nextDate.isAfter(today) && nextDate.toEpochDay() in completedEpochDays
+            val prevDone =
+              prevDate != null &&
+                !prevDate.isAfter(today) &&
+                prevDate.toEpochDay() >= startEpochDay &&
+                prevDate.toEpochDay() in completedEpochDays
+            val nextDone =
+              nextDate != null &&
+                !nextDate.isAfter(today) &&
+                nextDate.toEpochDay() >= startEpochDay &&
+                nextDate.toEpochDay() in completedEpochDays
 
+            val outerCap = cornerTokens.medium
             val shape =
               RoundedCornerShape(
-                topStart = if (isDone && prevDone) 0.dp else 16.dp,
-                bottomStart = if (isDone && prevDone) 0.dp else 16.dp,
-                topEnd = if (isDone && nextDone) 0.dp else 16.dp,
-                bottomEnd = if (isDone && nextDone) 0.dp else 16.dp,
+                topStart = if (isDone && prevDone) 0.dp else outerCap,
+                bottomStart = if (isDone && prevDone) 0.dp else outerCap,
+                topEnd = if (isDone && nextDone) 0.dp else outerCap,
+                bottomEnd = if (isDone && nextDone) 0.dp else outerCap,
               )
 
             val bgColor by
@@ -235,7 +264,7 @@ fun MonthlyCalendarWithConnectedPills(
                 targetValue =
                   when {
                     isDone -> accentColor
-                    date == today -> MaterialTheme.colorScheme.surfaceContainerHighest
+                    date == today && !isBeforeStart -> MaterialTheme.colorScheme.surfaceContainerHighest
                     else -> Color.Transparent
                   },
                 label = "calPillBg",
@@ -244,6 +273,7 @@ fun MonthlyCalendarWithConnectedPills(
             val fgColor =
               when {
                 isDone -> M3ColorGenerator.contrastTextOn(accentColor)
+                isBeforeStart -> MaterialTheme.colorScheme.onSurfaceVariant
                 isFuture -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.36f)
                 date == today -> MaterialTheme.colorScheme.primary
                 else -> MaterialTheme.colorScheme.onSurface
@@ -254,9 +284,10 @@ fun MonthlyCalendarWithConnectedPills(
                 Modifier.weight(1f)
                   .padding(vertical = 2.dp)
                   .height(38.dp)
+                  .alpha(if (isBeforeStart) 0.28f else 1f)
                   .clip(shape)
                   .background(bgColor)
-                  .clickable(enabled = !isFuture) {
+                  .clickable(enabled = !isLocked) {
                     haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                     onDateClick(date)
                   },

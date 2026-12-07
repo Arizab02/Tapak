@@ -26,6 +26,7 @@ data class InsightSnapshot(
   val latestMetricLabel: String,
   val metricUsesParsedValue: Boolean,
   val heatmapCells: List<HeatmapCell>,
+  val minEligibleDate: LocalDate? = null,
   val bestStreak: Int,
   val currentStreak: Int,
   val weeklyCompletedCount: Int,
@@ -68,13 +69,9 @@ object InsightCalculator {
       else photos.filter { it.habitId == selectedHabitId }
 
     val todayEpoch = today.toEpochDay()
-    val earliestActivity =
-      listOfNotNull(
-          scopedHabits.minOfOrNull { it.createdAtEpochDay },
-          scopedLogs.minOfOrNull { it.dateEpochDay },
-          scopedPhotos.minOfOrNull { it.dateEpochDay },
-        )
-        .minOrNull() ?: todayEpoch
+    val earliestHabitStartEpoch = scopedHabits.minOfOrNull { it.createdAtEpochDay }
+    val minEligibleDate = earliestHabitStartEpoch?.let(LocalDate::ofEpochDay)
+    val earliestActivity = earliestHabitStartEpoch ?: todayEpoch
 
     val effectiveDays =
       when (range.windowDays) {
@@ -83,24 +80,50 @@ object InsightCalculator {
       }
     val startEpoch = todayEpoch - effectiveDays + 1L
 
-    val completedByDay =
+    val completedHabitIdsByDay =
       scopedLogs
         .filter { it.isCompleted && it.dateEpochDay in startEpoch..todayEpoch }
         .groupBy { it.dateEpochDay }
-        .mapValues { (_, list) -> list.map { it.habitId }.distinct().size }
+        .mapValues { (_, list) -> list.map { it.habitId }.distinct().toSet() }
 
-    val denominator = maxOf(scopedHabits.size, 1)
     val consistencyPoints =
       (0 until effectiveDays).map { idx ->
         val date = LocalDate.ofEpochDay(startEpoch + idx)
-        val done = completedByDay[date.toEpochDay()] ?: 0
-        val pct = ((done.toFloat() / denominator.toFloat()) * 100f).coerceIn(0f, 100f)
+        val dayEpoch = date.toEpochDay()
+        val activeOnDay = scopedHabits.filter { it.createdAtEpochDay <= dayEpoch }
+        val pct =
+          if (activeOnDay.isEmpty()) {
+            0f
+          } else {
+            val doneIds = completedHabitIdsByDay[dayEpoch].orEmpty()
+            val doneCount = activeOnDay.count { it.id in doneIds }
+            ((doneCount.toFloat() / activeOnDay.size.toFloat()) * 100f).coerceIn(0f, 100f)
+          }
         SparklinePoint(date = date, value = pct)
       }
 
+    var totalEligibleHabitDays = 0L
+    var totalCompletedHabitDays = 0L
+    scopedHabits.forEach { habit ->
+      val hStart = maxOf(habit.createdAtEpochDay, startEpoch).coerceAtMost(todayEpoch + 1L)
+      if (hStart <= todayEpoch) {
+        totalEligibleHabitDays += (todayEpoch - hStart + 1L)
+        val doneDaysForHabit =
+          scopedLogs
+            .filter {
+              it.habitId == habit.id && it.isCompleted && it.dateEpochDay in hStart..todayEpoch
+            }
+            .map { it.dateEpochDay }
+            .distinct()
+            .size
+        totalCompletedHabitDays += doneDaysForHabit
+      }
+    }
     val avgConsistency =
-      if (consistencyPoints.isEmpty()) 0
-      else consistencyPoints.map { it.value }.average().roundToInt().coerceIn(0, 100)
+      if (totalEligibleHabitDays <= 0L) 0
+      else ((totalCompletedHabitDays.toFloat() / totalEligibleHabitDays.toFloat()) * 100f)
+        .roundToInt()
+        .coerceIn(0, 100)
 
     // Progress metric: try auto-parsing numbers from captions/notes in range, fallback to daily photo counts
     val parsedByDay = linkedMapOf<Long, MutableList<Float>>()
@@ -153,12 +176,23 @@ object InsightCalculator {
       latestMetricLabel = "$totalInRange"
     }
 
+    val habitStartMap = scopedHabits.associate { it.id to it.createdAtEpochDay }
+    val eligibleHeatmapLogs =
+      scopedLogs.filter { log ->
+        val start = habitStartMap[log.habitId] ?: Long.MIN_VALUE
+        log.dateEpochDay >= start
+      }
+
     val heatmapCells =
       if (selectedHabitId != null) {
-        StreakHeatmapCalculator.buildSingleHabitHeatmap(scopedLogs, weeks = 12, today = today)
+        StreakHeatmapCalculator.buildSingleHabitHeatmap(
+          logs = eligibleHeatmapLogs,
+          weeks = 12,
+          today = today,
+        )
       } else {
         StreakHeatmapCalculator.buildCombinedHeatmap(
-          logs = scopedLogs,
+          logs = eligibleHeatmapLogs,
           activeHabitCount = maxOf(scopedHabits.size, 1),
           weeks = 12,
           today = today,
@@ -193,6 +227,7 @@ object InsightCalculator {
       latestMetricLabel = latestMetricLabel,
       metricUsesParsedValue = metricUsesParsed,
       heatmapCells = heatmapCells,
+      minEligibleDate = minEligibleDate,
       bestStreak = bestStreak,
       currentStreak = currentStreak,
       weeklyCompletedCount = weeklyCompletedCount,

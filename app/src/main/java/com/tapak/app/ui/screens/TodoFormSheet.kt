@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Alarm
@@ -74,6 +73,7 @@ import com.tapak.app.data.local.model.TodoPriority
 import com.tapak.app.domain.todo.RecurrenceRangeEngine
 import com.tapak.app.ui.i18n.LocalAppStrings
 import com.tapak.app.ui.theme.TabularMetricStyle
+import com.tapak.app.ui.theme.tapakBottomSheetShape
 import java.time.Instant
 import java.time.LocalDate
 import java.time.Month
@@ -169,6 +169,7 @@ fun TodoFormSheet(
   ModalBottomSheet(
     onDismissRequest = onDismiss,
     sheetState = sheetState,
+    shape = tapakBottomSheetShape(),
     containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
   ) {
     Column(
@@ -240,7 +241,7 @@ fun TodoFormSheet(
               modifier =
                 Modifier.weight(1f)
                   .height(44.dp)
-                  .clip(RoundedCornerShape(12.dp))
+                  .clip(MaterialTheme.shapes.small)
                   .background(
                     if (selected) MaterialTheme.colorScheme.primary
                     else MaterialTheme.colorScheme.surfaceContainerHigh
@@ -265,7 +266,7 @@ fun TodoFormSheet(
 
         AnimatedVisibility(visible = repeatMask != 0) {
           Surface(
-            shape = RoundedCornerShape(16.dp),
+            shape = MaterialTheme.shapes.medium,
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
             modifier = Modifier.fillMaxWidth(),
           ) {
@@ -343,7 +344,7 @@ fun TodoFormSheet(
 
         AnimatedVisibility(visible = reminderType != ReminderType.OFF) {
           Surface(
-            shape = RoundedCornerShape(16.dp),
+            shape = MaterialTheme.shapes.medium,
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
             modifier = Modifier.fillMaxWidth(),
           ) {
@@ -399,7 +400,7 @@ fun TodoFormSheet(
 
               if (!TaskAlarmScheduler.canScheduleExactAlarms(context)) {
                 Surface(
-                  shape = RoundedCornerShape(12.dp),
+                  shape = MaterialTheme.shapes.small,
                   color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.6f),
                 ) {
                   Row(
@@ -464,6 +465,7 @@ fun TodoFormSheet(
       )
     DatePickerDialog(
       onDismissRequest = { showDueCalendarDialog = false },
+      shape = MaterialTheme.shapes.extraLarge,
       confirmButton = {
         TextButton(
           onClick = {
@@ -492,6 +494,7 @@ fun TodoFormSheet(
       )
     DatePickerDialog(
       onDismissRequest = { showStartRangePicker = false },
+      shape = MaterialTheme.shapes.extraLarge,
       confirmButton = {
         TextButton(
           onClick = {
@@ -525,6 +528,7 @@ fun TodoFormSheet(
       )
     DatePickerDialog(
       onDismissRequest = { showEndRangePicker = false },
+      shape = MaterialTheme.shapes.extraLarge,
       confirmButton = {
         TextButton(
           onClick = {
@@ -555,6 +559,7 @@ fun TodoFormSheet(
       )
     AlertDialog(
       onDismissRequest = { showTimePickerDialog = false },
+      shape = MaterialTheme.shapes.extraLarge,
       title = { Text(strings.reminderTimeLabel) },
       text = { TimePicker(state = timePickerState) },
       confirmButton = {
@@ -685,7 +690,7 @@ private fun ThreeDropdownDateRow(
       onClick = onOpenCalendar,
       modifier =
         Modifier.size(48.dp)
-          .clip(RoundedCornerShape(14.dp))
+          .clip(MaterialTheme.shapes.small)
           .background(MaterialTheme.colorScheme.secondaryContainer)
           .testTag("date_calendar_icon_button"),
     ) {

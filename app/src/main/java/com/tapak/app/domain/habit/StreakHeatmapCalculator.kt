@@ -2,6 +2,8 @@ package com.tapak.app.domain.habit
 
 import com.tapak.app.data.local.entity.HabitLogEntity
 import java.time.LocalDate
+import java.time.temporal.ChronoUnit
+import kotlin.math.roundToInt
 
 data class StreakStats(
   val currentStreak: Int,
@@ -64,19 +66,23 @@ object StreakHeatmapCalculator {
   fun calculateConsistencyPercent(
     logs: List<HabitLogEntity>,
     createdAtEpochDay: Long,
-    targetDaysPerWeek: Int,
+    targetDaysPerWeek: Int = 7,
     today: LocalDate = LocalDate.now(),
   ): Int {
-    val completedDays = logs.filter { it.isCompleted }.map { it.dateEpochDay }.toSet()
-    val startEpoch = minOf(createdAtEpochDay, today.toEpochDay())
-    val elapsedDays = (today.toEpochDay() - startEpoch + 1L).coerceAtLeast(1L)
-    val windowDays = minOf(elapsedDays, 30L)
-    val windowStart = today.toEpochDay() - windowDays + 1L
-    val completionsInWindow = completedDays.count { it in windowStart..today.toEpochDay() }
-    val expectedInWindow =
-      ((windowDays.toFloat() / 7f) * targetDaysPerWeek.coerceIn(1, 7)).coerceAtLeast(1f)
-    return ((completionsInWindow.toFloat() / expectedInWindow) * 100f)
-      .toInt()
+    val todayEpoch = today.toEpochDay()
+    val thirtyDaysAgoEpoch = today.minusDays(29).toEpochDay()
+    val effectiveStartEpoch = maxOf(createdAtEpochDay, thirtyDaysAgoEpoch).coerceAtMost(todayEpoch)
+    val effectiveStartDate = LocalDate.ofEpochDay(effectiveStartEpoch)
+    val totalEligibleDays =
+      (ChronoUnit.DAYS.between(effectiveStartDate, today).toInt() + 1).coerceAtLeast(1)
+    val completedDays =
+      logs
+        .filter { it.isCompleted && it.dateEpochDay in effectiveStartEpoch..todayEpoch }
+        .map { it.dateEpochDay }
+        .distinct()
+        .size
+    return ((completedDays.toFloat() / totalEligibleDays.toFloat()) * 100f)
+      .roundToInt()
       .coerceIn(0, 100)
   }
 

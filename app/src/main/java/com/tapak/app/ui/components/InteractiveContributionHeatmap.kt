@@ -15,13 +15,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -37,13 +37,14 @@ import java.util.Locale
 
 /**
  * Interactive 11-12 week Contribution Heatmap with month headers, left weekday letters (M-T-W-T-F-S-S),
- * and tactile rounded cells that support tapping past/today squares for backfill.
+ * and tactile rounded cells that support tapping eligible past/today squares for backfill.
  */
 @Composable
 fun InteractiveContributionHeatmap(
   cells: List<HeatmapCell>,
   accentColor: Color,
   modifier: Modifier = Modifier,
+  minEligibleDate: LocalDate? = null,
   cellSize: Dp = 22.dp,
   cellSpacing: Dp = 4.dp,
   onCellClick: ((HeatmapCell) -> Unit)? = null,
@@ -128,21 +129,24 @@ fun InteractiveContributionHeatmap(
           Column(verticalArrangement = Arrangement.spacedBy(cellSpacing)) {
             week.forEach { cell ->
               val isFuture = cell.date.isAfter(today)
+              val isBeforeStart = minEligibleDate != null && cell.date.isBefore(minEligibleDate)
+              val isLocked = isFuture || isBeforeStart
               val targetColor =
                 when {
-                  isFuture -> futureCellColor
+                  isLocked -> futureCellColor
                   cell.intensity <= 0f -> emptyCellColor
                   cell.intensity < 0.35f -> accentColor.copy(alpha = 0.38f)
                   cell.intensity < 0.7f -> accentColor.copy(alpha = 0.68f)
                   else -> accentColor
                 }
               val animatedColor by animateColorAsState(targetValue = targetColor, label = "cell")
-              val isClickable = onCellClick != null && !isFuture
+              val isClickable = onCellClick != null && !isLocked
 
               Box(
                 modifier =
                   Modifier.size(cellSize)
-                    .clip(RoundedCornerShape(6.dp))
+                    .alpha(if (isBeforeStart) 0.25f else 1f)
+                    .clip(MaterialTheme.shapes.extraSmall)
                     .background(animatedColor)
                     .then(
                       if (isClickable) {

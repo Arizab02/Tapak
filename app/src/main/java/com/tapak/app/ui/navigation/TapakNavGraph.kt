@@ -38,6 +38,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -134,21 +135,28 @@ fun TapakAppScaffold(startTab: String? = null) {
       currentDest.hasRoute<TodosRoute>() ||
       currentDest.hasRoute<InsightRoute>()
 
+  val todayDateSubtitle =
+    remember(strings.isIndonesian) {
+      val locale = if (strings.isIndonesian) java.util.Locale("in", "ID") else java.util.Locale.ENGLISH
+      java.time.LocalDate.now()
+        .format(java.time.format.DateTimeFormatter.ofPattern("EEEE, d MMM", locale))
+    }
+
   val activeHeaderTitle: String
   val activeHeaderSubtitle: String
   when {
     currentDest?.hasRoute<TodosRoute>() == true -> {
       activeHeaderTitle = strings.todoTitle
-      activeHeaderSubtitle = strings.todoSubtitleCount(todosState.activeCount)
+      activeHeaderSubtitle = "$todayDateSubtitle • ${strings.todoSubtitleCount(todosState.activeCount)}"
     }
     currentDest?.hasRoute<InsightRoute>() == true -> {
       activeHeaderTitle = strings.insightTitle
-      activeHeaderSubtitle = strings.insightSubtitle
+      activeHeaderSubtitle = "$todayDateSubtitle • ${strings.insightSubtitle}"
     }
     else -> {
       activeHeaderTitle = strings.navHabits
       activeHeaderSubtitle =
-        strings.habitsDoneCount(habitsState.completedTodayCount, habitsState.totalActiveCount)
+        "$todayDateSubtitle • ${strings.habitsDoneCount(habitsState.completedTodayCount, habitsState.totalActiveCount)}"
     }
   }
 

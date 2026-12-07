@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CameraAlt
 import androidx.compose.material.icons.rounded.CheckCircle
@@ -159,7 +158,7 @@ fun InsightScreen(
     // Row 2: Full-Width Interactive Contribution Heatmap
     item(key = "interactive_heatmap_card") {
       Surface(
-        shape = RoundedCornerShape(24.dp),
+        shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         modifier = Modifier.fillMaxWidth(),
       ) {
@@ -194,6 +193,7 @@ fun InsightScreen(
           InteractiveContributionHeatmap(
             cells = snapshot.heatmapCells,
             accentColor = scopeAccent,
+            minEligibleDate = snapshot.minEligibleDate,
             cellSize = 22.dp,
             cellSpacing = 4.dp,
             onCellClick = { cell ->
@@ -286,7 +286,7 @@ private fun SparklineCard(
   modifier: Modifier = Modifier,
 ) {
   Surface(
-    shape = RoundedCornerShape(22.dp),
+    shape = MaterialTheme.shapes.large,
     color = MaterialTheme.colorScheme.surfaceContainerLow,
     modifier = modifier,
   ) {
@@ -403,7 +403,7 @@ private fun BentoStatCard(
   modifier: Modifier = Modifier,
 ) {
   Surface(
-    shape = RoundedCornerShape(22.dp),
+    shape = MaterialTheme.shapes.large,
     color = MaterialTheme.colorScheme.surfaceContainerLow,
     modifier = modifier,
   ) {

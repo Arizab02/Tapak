@@ -12,6 +12,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -30,33 +31,61 @@ data class TapakSpacing(
 
 val LocalTapakSpacing = staticCompositionLocalOf { TapakSpacing() }
 
-fun buildShapes(cornerStyle: CornerStyle): Shapes {
+@Immutable
+data class TapakCornerTokens(
+  val extraSmall: Dp = 4.dp,
+  val small: Dp = 8.dp,
+  val medium: Dp = 12.dp,
+  val large: Dp = 16.dp,
+  val extraLarge: Dp = 20.dp,
+)
+
+val LocalTapakCornerTokens = staticCompositionLocalOf { TapakCornerTokens() }
+
+fun cornerTokensFor(cornerStyle: CornerStyle): TapakCornerTokens {
   return when (cornerStyle) {
     CornerStyle.CRISP ->
-      Shapes(
-        extraSmall = RoundedCornerShape(4.dp),
-        small = RoundedCornerShape(8.dp),
-        medium = RoundedCornerShape(10.dp),
-        large = RoundedCornerShape(14.dp),
-        extraLarge = RoundedCornerShape(18.dp),
+      TapakCornerTokens(
+        extraSmall = 2.dp,
+        small = 4.dp,
+        medium = 6.dp,
+        large = 8.dp,
+        extraLarge = 10.dp,
       )
     CornerStyle.STANDARD_M3 ->
-      Shapes(
-        extraSmall = RoundedCornerShape(6.dp),
-        small = RoundedCornerShape(12.dp),
-        medium = RoundedCornerShape(18.dp),
-        large = RoundedCornerShape(24.dp),
-        extraLarge = RoundedCornerShape(28.dp),
+      TapakCornerTokens(
+        extraSmall = 4.dp,
+        small = 8.dp,
+        medium = 12.dp,
+        large = 16.dp,
+        extraLarge = 20.dp,
       )
     CornerStyle.EXPRESSIVE ->
-      Shapes(
-        extraSmall = RoundedCornerShape(10.dp),
-        small = RoundedCornerShape(14.dp),
-        medium = RoundedCornerShape(22.dp),
-        large = RoundedCornerShape(28.dp),
-        extraLarge = RoundedCornerShape(34.dp),
+      TapakCornerTokens(
+        extraSmall = 8.dp,
+        small = 14.dp,
+        medium = 20.dp,
+        large = 28.dp,
+        extraLarge = 32.dp,
       )
   }
+}
+
+@Composable
+fun tapakBottomSheetShape(): Shape {
+  val xl = LocalTapakCornerTokens.current.extraLarge
+  return RoundedCornerShape(topStart = xl, topEnd = xl, bottomStart = 0.dp, bottomEnd = 0.dp)
+}
+
+fun buildShapes(cornerStyle: CornerStyle): Shapes {
+  val tokens = cornerTokensFor(cornerStyle)
+  return Shapes(
+    extraSmall = RoundedCornerShape(tokens.extraSmall),
+    small = RoundedCornerShape(tokens.small),
+    medium = RoundedCornerShape(tokens.medium),
+    large = RoundedCornerShape(tokens.large),
+    extraLarge = RoundedCornerShape(tokens.extraLarge),
+  )
 }
 
 @Composable
@@ -111,7 +140,12 @@ fun TapakTheme(
         )
     }
 
-  CompositionLocalProvider(LocalTapakSpacing provides spacing) {
+  val cornerTokens = cornerTokensFor(settings.cornerStyle)
+
+  CompositionLocalProvider(
+    LocalTapakSpacing provides spacing,
+    LocalTapakCornerTokens provides cornerTokens,
+  ) {
     MaterialTheme(
       colorScheme = baseScheme,
       typography = AppTypography,

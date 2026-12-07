@@ -17,8 +17,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.CalendarToday
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.Button
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -28,10 +31,12 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -45,6 +50,12 @@ import com.tapak.app.data.local.entity.HabitEntity
 import com.tapak.app.ui.components.HabitIcons
 import com.tapak.app.ui.i18n.LocalAppStrings
 import com.tapak.app.ui.theme.M3ColorGenerator
+import com.tapak.app.ui.theme.TabularMetricStyle
+import com.tapak.app.ui.theme.tapakBottomSheetShape
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneOffset
+import java.time.format.DateTimeFormatter
 import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -59,10 +70,13 @@ fun HabitFormSheet(
     colorHex: String,
     hasVisualTracking: Boolean,
     targetDaysPerWeek: Int,
+    createdAtEpochDay: Long,
   ) -> Unit,
 ) {
   val strings = LocalAppStrings.current
   val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+  val today = remember { LocalDate.now() }
+  val dateFmt = remember { DateTimeFormatter.ofPattern("dd MMM yyyy") }
 
   var title by remember(existingHabit) { mutableStateOf(existingHabit?.title ?: "") }
   var description by remember(existingHabit) { mutableStateOf(existingHabit?.description ?: "") }
@@ -78,10 +92,15 @@ fun HabitFormSheet(
   var targetDays by remember(existingHabit) {
     mutableIntStateOf(existingHabit?.targetDaysPerWeek ?: 7)
   }
+  var startEpochDay by remember(existingHabit) {
+    mutableLongStateOf(existingHabit?.createdAtEpochDay ?: today.toEpochDay())
+  }
+  var showStartDatePicker by remember { mutableStateOf(false) }
 
   ModalBottomSheet(
     onDismissRequest = onDismiss,
     sheetState = sheetState,
+    shape = tapakBottomSheetShape(),
     containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
   ) {
     Column(
@@ -112,6 +131,36 @@ fun HabitFormSheet(
         maxLines = 2,
         modifier = Modifier.fillMaxWidth().testTag("habit_desc_input"),
       )
+
+      Row(
+        modifier =
+          Modifier.fillMaxWidth()
+            .clip(MaterialTheme.shapes.medium)
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+            .clickable { showStartDatePicker = true }
+            .padding(14.dp)
+            .testTag("habit_start_date_row"),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+      ) {
+        Column(modifier = Modifier.weight(1f)) {
+          Text(
+            text = strings.startedOnLabel,
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+          Text(
+            text = LocalDate.ofEpochDay(startEpochDay).format(dateFmt),
+            style = TabularMetricStyle.copy(fontSize = MaterialTheme.typography.titleSmall.fontSize),
+            color = MaterialTheme.colorScheme.onSurface,
+          )
+        }
+        Icon(
+          imageVector = Icons.Rounded.CalendarToday,
+          contentDescription = strings.startedOnLabel,
+          tint = MaterialTheme.colorScheme.primary,
+        )
+      }
 
       Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
@@ -238,7 +287,15 @@ fun HabitFormSheet(
         TextButton(onClick = onDismiss) { Text(strings.cancel) }
         Button(
           onClick = {
-            onSave(title, description, selectedIcon, selectedColorHex, hasVisualTracking, targetDays)
+            onSave(
+              title,
+              description,
+              selectedIcon,
+              selectedColorHex,
+              hasVisualTracking,
+              targetDays,
+              startEpochDay,
+            )
             onDismiss()
           },
           enabled = title.trim().isNotEmpty(),
@@ -247,6 +304,40 @@ fun HabitFormSheet(
           Text(strings.save)
         }
       }
+    }
+  }
+
+  if (showStartDatePicker) {
+    val pickerState =
+      rememberDatePickerState(
+        initialSelectedDateMillis =
+          LocalDate.ofEpochDay(startEpochDay)
+            .atStartOfDay(ZoneOffset.UTC)
+            .toInstant()
+            .toEpochMilli()
+      )
+    DatePickerDialog(
+      onDismissRequest = { showStartDatePicker = false },
+      shape = MaterialTheme.shapes.extraLarge,
+      confirmButton = {
+        TextButton(
+          onClick = {
+            pickerState.selectedDateMillis?.let { millis ->
+              val picked = Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate()
+              val clamped = if (picked.isAfter(today)) today else picked
+              startEpochDay = clamped.toEpochDay()
+            }
+            showStartDatePicker = false
+          }
+        ) {
+          Text(strings.save)
+        }
+      },
+      dismissButton = {
+        TextButton(onClick = { showStartDatePicker = false }) { Text(strings.cancel) }
+      },
+    ) {
+      DatePicker(state = pickerState)
     }
   }
 }
