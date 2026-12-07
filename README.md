@@ -73,80 +73,6 @@ An offline-first Android **Habit, Visual Progress, Insight Analytics & Task Trac
 - **Theme & Color Studio:** Light / Dark / System theme, optional **AMOLED Pure Black**, Android 12+ Wallpaper Dynamic Color, or custom **Primary · Secondary · Tertiary** seed color pickers with curated M3 presets, Corner Geometry (`Crisp`, `Standard M3`, `Expressive`), and Layout Density (`Comfortable`, `Compact`).
 - **Portable Backup & Restore Vault:** Exports WAL-checkpointed backups (`tapak_backup_YYYYMMDD.zip` containing `tapak.db`, DataStore settings JSON, and all private progress photos) or raw `.db` files via Android Storage Access Framework (`CreateDocument` / `OpenDocument`).
 
----
-
-## Architecture & Directory Structure
-
-Tapak follows **Clean Architecture + Unidirectional Data Flow (MVVM/MVI)** with explicit separation across `data`, `domain`, `ui`, `alarm`, and `widget` layers:
-
-```
-┌─────────────────────────────────────────────────────────────────────────┐
-│                            UI & Entry Layer                             │
-│  TapakNavGraph (Capsule Nav / NavigationRail) · Screens · ViewModels    │
-│  Jetpack Glance Widgets (HeatmapTrackerWidget, TodoReminderWidget)      │
-└───────────────────────────────┬─────────────────────────────────────────┘
-                                │ StateFlow / Intents
-┌───────────────────────────────▼─────────────────────────────────────────┐
-│                             Domain Layer                                │
-│  StreakHeatmapCalculator · InsightCalculator · RecurrenceRangeEngine    │
-└───────────────────────────────┬─────────────────────────────────────────┘
-                                │ Coroutines / Flow
-┌───────────────────────────────▼─────────────────────────────────────────┐
-│                              Data Layer                                 │
-│  HabitRepository · TodoRepository · TapakDatabase (Room v2 + WAL)       │
-│  SettingsRepository (DataStore) · ProgressPhotoStorageManager (EXIF)    │
-│  ComparisonImageExporter · TimelapseReelsEncoder (MediaCodec)           │
-│  BackupRestoreManager (SAF .zip/.db) · TaskAlarmScheduler               │
-└─────────────────────────────────────────────────────────────────────────┘
-```
-
-```text
-Tapak/
-├── assets/
-│   └── tapak_logo.png                        # Hand-drawn ink footprint emblem for README & docs
-├── release/
-│   └── Tapak-v1.0.0.apk                      # Compiled & signed installable Android APK
-├── app/
-│   ├── build.gradle.kts                      # com.tapak.app configuration (SDK 36, minSdk 24)
-│   └── src/
-│       ├── main/
-│       │   ├── AndroidManifest.xml           # App components, receivers, widgets & least-privilege permissions
-│       │   ├── res/
-│       │   │   ├── drawable/                 # Adaptive icon foreground/background & tapak_brand_emblem.png
-│       │   │   ├── mipmap-*/                 # Non-adaptive & round launcher PNGs (mdpi..xxxhdpi)
-│       │   │   ├── values/ & values-in/      # English & Indonesian resource strings
-│       │   │   └── xml/                      # FileProvider paths & Glance widget metadata
-│       │   └── java/com/tapak/app/
-│       │       ├── MainActivity.kt
-│       │       ├── TapakApplication.kt       # Manual DI container (TapakContainer)
-│       │       ├── alarm/
-│       │       │   ├── BootCompletedReceiver.kt
-│       │       │   ├── TaskAlarmReceiver.kt
-│       │       │   └── TaskAlarmScheduler.kt
-│       │       ├── data/
-│       │       │   ├── backup/               # BackupRestoreManager.kt
-│       │       │   ├── local/                # TapakDatabase, DAO, Entities, TypeConverters, Models
-│       │       │   ├── media/                # Storage, EXIF parser, Comparison PNG, MediaCodec Reels
-│       │       │   ├── preferences/          # SettingsRepository, AppSettingsModels
-│       │       │   └── repository/           # HabitRepository, TodoRepository
-│       │       ├── domain/
-│       │       │   ├── habit/                # StreakHeatmapCalculator, InsightCalculator
-│       │       │   └── todo/                 # RecurrenceRangeEngine
-│       │       ├── ui/
-│       │       │   ├── components/           # ConnectedPillStreak, InteractiveContributionHeatmap, HabitIcons
-│       │       │   ├── i18n/                 # AppStrings (EN / ID runtime localization)
-│       │       │   ├── navigation/           # TapakNavGraph (Type-safe routes + adaptive layout)
-│       │       │   ├── screens/              # Habits, HabitDetail, CameraCapture, Compare, Reels, Insight, Todos, Settings
-│       │       │   ├── theme/                # Theme, Type, M3ColorGenerator
-│       │       │   └── viewmodel/            # StateFlow ViewModels
-│       │       └── widget/
-│       │           ├── HeatmapTrackerWidget.kt
-│       │           ├── TodoReminderWidget.kt
-│       │           └── WidgetRefresher.kt
-│       ├── test/java/com/tapak/app/          # Unit tests (Recurrence, Streaks, Consistency, Insight, Converters)
-│       └── androidTest/java/com/tapak/app/   # Package verification test
-└── gradle/libs.versions.toml
-```
 
 ---
 
@@ -181,7 +107,7 @@ Tapak strictly minimizes permissions and **never requests broad external storage
 ## Installation & Building
 
 ### Option 1: Install Pre-Built APK Directly
-1. Download [`release/Tapak-v1.0.0.apk`](release/Tapak-v1.0.0.apk) onto your Android device (`Android 7.0+` / API `24+`).
+1. Download [`release`](release/) onto your Android device (`Android 7.0+` / API `24+`).
 2. Tap the downloaded `.apk` file and allow installation from your browser or file manager if prompted.
 
 ### Option 2: Build from Source
