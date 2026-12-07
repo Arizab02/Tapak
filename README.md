@@ -13,9 +13,9 @@ An offline-first Android **Habit, Visual Progress, Insight Analytics & Task Trac
 [![Room](https://img.shields.io/badge/Room-2.7.0-3DDC84?logo=android&logoColor=white)](https://developer.android.com/training/data-storage/room)
 [![CameraX](https://img.shields.io/badge/CameraX-1.5.0-146C43)](https://developer.android.com/media/camera/camerax)
 [![Glance Widgets](https://img.shields.io/badge/Jetpack%20Glance-1.2.0-9A4523)](https://developer.android.com/develop/ui/compose/glance)
-[![Release](https://img.shields.io/badge/Release-v1.0.0-2EA043?logo=android&logoColor=white)](https://github.com/Arizab02/NAMA_REPO/releases)
+[![Release](https://img.shields.io/badge/Release-v1.0.0-2EA043?logo=android&logoColor=white)](https://github.com/Arizab02/Tapak/releases)
 
-[**Download Tapak v1.0.0 APK (`release`)**](release)
+[**Download Tapak v1.0.0 APK https://github.com/Arizab02/Tapak/releases/tag/v1.0.0
 
 </div>
 
