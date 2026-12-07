@@ -15,7 +15,7 @@ An offline-first Android **Habit, Visual Progress, Insight Analytics & Task Trac
 [![Glance Widgets](https://img.shields.io/badge/Jetpack%20Glance-1.2.0-9A4523)](https://developer.android.com/develop/ui/compose/glance)
 [![Release](https://img.shields.io/badge/Release-v1.0.0-2EA043?logo=android&logoColor=white)](https://github.com/Arizab02/Tapak/releases)
 
-[**Download Tapak v1.0.0 APK https://github.com/Arizab02/Tapak/releases/tag/v1.0.0
+[**Download Tapak v1.0.0 APK] (https://github.com/Arizab02/Tapak/releases/tag/v1.0.0)
 
 </div>
 
